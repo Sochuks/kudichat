@@ -1,65 +1,69 @@
-import Image from "next/image";
+'use client';
+
+import { supabase } from '@/lib/supabase';
+import { Toaster, toast } from 'sonner';
+import { useState } from 'react';
 
 export default function Home() {
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+
+  const testConnection = async () => {
+    setStatus('loading');
+    try {
+      const { data, error } = await supabase.auth.getSession();
+      
+      if (error) throw error;
+
+      console.log('✅ Supabase Session Response:', data);
+      setStatus('success');
+      toast.success('Supabase connected successfully!', {
+        description: 'Session object received. You can now use auth & database.',
+        duration: 5000,
+      });
+    } catch (err: any) {
+      console.error('❌ Supabase Error:', err);
+      setStatus('error');
+      toast.error('Connection failed', {
+        description: err.message || 'Check your .env.local keys and network',
+      });
+    }
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="min-h-screen bg-[#F9F9F9] flex items-center justify-center p-6">
+      <div className="max-w-md w-full text-center">
+        {/* Modern Cowrie placeholder logo */}
+        <div className="mx-auto mb-8 w-20 h-20 bg-gradient-to-br from-[#7DDA57] to-[#D2691E] rounded-3xl flex items-center justify-center text-white text-4xl">
+          🐚
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+
+        <h1 className="text-4xl font-bold text-[#080808] mb-2 font-['Plus_Jakarta_Sans']">
+          KudiChat
+        </h1>
+        <p className="text-[#080808]/70 mb-10">Supabase Connection Test</p>
+
+        <button
+          onClick={testConnection}
+          disabled={status === 'loading'}
+          className="w-full py-4 bg-[#7DDA57] hover:bg-[#7DDA57]/90 text-[#080808] font-semibold rounded-2xl transition-all disabled:opacity-50"
+        >
+          {status === 'loading' ? 'Testing Connection...' : 'Test Supabase Connection'}
+        </button>
+
+        {status === 'success' && (
+          <p className="mt-6 text-green-600 text-sm">✅ Everything is working. Ready for auth!</p>
+        )}
+        {status === 'error' && (
+          <p className="mt-6 text-red-600 text-sm">Check console and .env.local</p>
+        )}
+
+        <p className="mt-12 text-xs text-[#080808]/50">
+          If this works → your Supabase client is perfect.<br />
+          We can delete this page later.
+        </p>
+      </div>
+
+      <Toaster position="top-center" richColors closeButton />
+    </main>
   );
 }
