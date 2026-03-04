@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Toaster } from 'sonner';
 import '@/styles/globals.css';
 
+import { useEffect } from 'react';
+import { useAuthStore } from '@/store/authStore';
+
 
 export const metadata: Metadata = {
   title: "KudiChat",
@@ -13,6 +16,12 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const initialize = useAuthStore((state) => state.initialize);
+
+  useEffect(() => {
+    initialize();
+  }, [initialize]);
+  
   return (
     <html lang="en">
       <body
