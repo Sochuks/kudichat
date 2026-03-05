@@ -4,6 +4,9 @@ import { useState, type FormEvent } from "react";
 import { Mail, ArrowRight, Shield, Lock } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
+import { useRouter } from 'next/navigation';
+
+const router = useRouter();
 
 export function Onboarding1(){
     const [email, setEmail] = useState("")
@@ -26,10 +29,13 @@ export function Onboarding1(){
 
             if (error) throw error;
 
+            localStorage.setItem("pendingEmail", email);
             toast.success("Magic link sent! ✅", {
                 description: "Check your email (including spam). It expires in 1 hour.",
                 duration: 6000,
             });
+            router.push('/onboarding-2');
+
             } catch (err: any) {
             toast.error("Something went wrong", {
                 description: err.message || "Please try again.",
