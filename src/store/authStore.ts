@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 
 type User = {
   id: string;
-  email: string;
+  email: string | undefined;
   language: 'en' | 'yo';
 };
 
